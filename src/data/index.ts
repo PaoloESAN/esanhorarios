@@ -1,23 +1,23 @@
-import { adm_finanzas } from './adm_finanzas';
-import { adm_marketing } from './adm_marketing';
-import { adm_negocios } from './adm_negocios';
-import { administracion } from './administracion';
-import { ambiental } from './ambiental';
-import { ciencia_datos } from './ciencia_datos';
-import { comunicacion_mkt } from './comunicacion_mkt';
-import { contabilidad } from './contabilidad';
-import { derecho } from './derecho';
-import { derecho_corporativo } from './derecho_corporativo';
-import { economia } from './economia';
-import { economia_finanzas } from './economia_finanzas';
-import { economia_pura } from './economia_pura';
-import { ia } from './ia';
-import { industrial } from './industrial';
-import { psicologia } from './psicologia';
-import { software } from './software';
-import { ti } from './ti';
+import { adm_finanzas } from './adm_finanzas.ts';
+import { adm_marketing } from './adm_marketing.ts';
+import { adm_negocios } from './adm_negocios.ts';
+import { administracion } from './administracion.ts';
+import { ambiental } from './ambiental.ts';
+import { ciencia_datos } from './ciencia_datos.ts';
+import { comunicacion_mkt } from './comunicacion_mkt.ts';
+import { contabilidad } from './contabilidad.ts';
+import { derecho } from './derecho.ts';
+import { derecho_corporativo } from './derecho_corporativo.ts';
+import { economia } from './economia.ts';
+import { economia_finanzas } from './economia_finanzas.ts';
+import { economia_pura } from './economia_pura.ts';
+import { ia } from './ia.ts';
+import { industrial } from './industrial.ts';
+import { psicologia } from './psicologia.ts';
+import { software } from './software.ts';
+import { ti } from './ti.ts';
 
-export * from './electivos';
+export * from './electivos.ts';
 
 export interface RequisitoCurso {
     prerequisitos?: string[];
@@ -76,7 +76,7 @@ export const getCarrerasNav = () =>
 export const getCarrerasPorFacultad = () => {
     const mapa: Record<string, Array<{ nombre: string; slug: string }>> = {};
     for (const c of Object.values(carreras)) {
-        const f = c.facultad ?? 'Otros';
+        const f = c.facultad ?? 'Otros.ts';
         if (!mapa[f]) mapa[f] = [];
         mapa[f].push({ nombre: c.nombre, slug: c.slug });
     }

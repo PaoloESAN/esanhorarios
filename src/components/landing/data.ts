@@ -1,6 +1,6 @@
 export interface CarreraItem {
     nombre: string;
-    slug?: string;
+    slug: string;
     activa: boolean;
 }
 

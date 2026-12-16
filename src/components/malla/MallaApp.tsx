@@ -1,14 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useSyncExternalStore } from "react";
-import Link from "next/link";
+import { Link, useHydrated } from "@tanstack/react-router";
 import { Checkbox } from "@heroui/react";
 import { Carrera, RequisitoCurso } from "@/data";
 import { motion } from "framer-motion";
-import {
-    ArrowLeft,
-    Calendar,
-} from "lucide-react";
+import { Calendar } from "lucide-react";
 
 interface MallaAppProps {
     carrera: Carrera;
@@ -37,6 +34,7 @@ interface InfoCursoMalla {
 const emptySubscribe = () => () => { };
 
 export default function MallaApp({ carrera }: MallaAppProps) {
+    const hydrated = useHydrated();
     const isMounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
     const storageKey = `malla_aprobados_${carrera.slug}`;
 
@@ -216,7 +214,7 @@ export default function MallaApp({ carrera }: MallaAppProps) {
     };
 
     // Acciones globales
-    const aprobarTodo = () => {
+    const _aprobarTodo = () => {
         const todosNorm = new Set<string>();
         for (const cursosObj of Object.values(carrera.cursos)) {
             for (const curso of Object.keys(cursosObj)) {
@@ -226,7 +224,7 @@ export default function MallaApp({ carrera }: MallaAppProps) {
         setAprobados(todosNorm);
     };
 
-    const reiniciarProgreso = () => {
+    const _reiniciarProgreso = () => {
         setAprobados(new Set());
     };
 
@@ -398,7 +396,8 @@ export default function MallaApp({ carrera }: MallaAppProps) {
                         {/* Título e información */}
                         <div className="flex items-center gap-3 shrink-0">
                             <Link
-                                href={`/${carrera.slug}`}
+                                to="/$slug"
+                                params={{ slug: carrera.slug }}
                                 title="Volver a Horarios"
                                 className="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-xl bg-surface-secondary hover:bg-overlay text-foreground transition-colors"
                             >
@@ -463,7 +462,7 @@ export default function MallaApp({ carrera }: MallaAppProps) {
                 {/* Vista Horizontal de los Ciclos (con arrastre / panning como en móvil) */}
                 <div
                     ref={scrollContainerRef}
-                    onMouseDown={handleMouseDown}
+                    onMouseDown={hydrated ? handleMouseDown : undefined}
                     onAuxClick={(e) => {
                         if (e.button === 1) e.preventDefault();
                     }}
@@ -537,10 +536,13 @@ export default function MallaApp({ carrera }: MallaAppProps) {
                                                 <CursoMallaCard
                                                     key={curso.nombre}
                                                     curso={curso}
-                                                    onToggle={() => toggleCurso(curso.nombre, curso.estado)}
+                                                    onToggle={() => {
+                                                        if (hydrated) toggleCurso(curso.nombre, curso.estado);
+                                                    }}
                                                     onMouseEnter={() => setCursoHover(normNombre)}
                                                     onMouseLeave={() => setCursoHover(null)}
                                                     isHovered={isHovered}
+                                                    disabled={!hydrated}
                                                     esPrerrequisitoDelHover={esPrerrequisitoDelHover || false}
                                                     dependeDelHover={dependeDelHover || false}
                                                     isDragging={isDragging}
@@ -565,6 +567,7 @@ interface CardProps {
     onMouseEnter: () => void;
     onMouseLeave: () => void;
     isHovered: boolean;
+    disabled: boolean;
     esPrerrequisitoDelHover: boolean;
     dependeDelHover: boolean;
     isDragging: boolean;
@@ -575,7 +578,8 @@ function CursoMallaCard({
     onToggle,
     onMouseEnter,
     onMouseLeave,
-    isHovered,
+    isHovered: _isHovered,
+    disabled,
     esPrerrequisitoDelHover,
     dependeDelHover,
     isDragging,
@@ -604,7 +608,18 @@ function CursoMallaCard({
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
             onClick={() => {
-                if (!isBloqueado && !isDragging) {
+                if (!disabled && !isBloqueado && !isDragging) {
+                    onToggle();
+                }
+            }}
+            role="button"
+            tabIndex={disabled || isBloqueado ? -1 : 0}
+            aria-disabled={disabled || isBloqueado}
+            aria-busy={disabled}
+            aria-label={`${curso.nombre}, ${curso.ciclo}`}
+            onKeyDown={(event) => {
+                if ((event.key === 'Enter' || event.key === ' ') && !disabled && !isBloqueado && !isDragging) {
+                    event.preventDefault();
                     onToggle();
                 }
             }}

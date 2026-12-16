@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import dynamic from "next/dynamic";
+import { lazy, Suspense, useState } from "react";
 import { useOverlayState } from "@heroui/react";
 
 import AppHeader from "@/components/header/AppHeader";
@@ -9,10 +8,10 @@ import EncabezadoHorario from "@/components/header/EncabezadoHorario";
 import TablaHorario from "@/components/horario/TablaHorario";
 import PanelInternacional from "@/components/cursos/PanelInternacional";
 
-import { ConflictModal, SuccessModal, ErrorModal, ModalAgregarCurso, ModalGestionExcels } from "@/components/modales";
+import { SuccessModal, ErrorModal, ModalAgregarCurso, ModalGestionExcels } from "@/components/modales";
 import ConfigDrawer from "@/components/configdrawer/ConfigDrawer";
-const ModalNota = dynamic(() => import("@/components/modales/ModalNota"), { ssr: false });
-const ShareModal = dynamic(() => import("@/components/modales/ShareModal"), { ssr: false });
+const ModalNota = lazy(() => import("@/components/modales/ModalNota"));
+const ShareModal = lazy(() => import("@/components/modales/ShareModal"));
 
 import { useHorarios } from "@/hooks/useHorarios";
 import { useNotas } from "@/hooks/useNotas";
@@ -22,7 +21,7 @@ import { useExcel } from "@/hooks/useExcel";
 import { useCompartir } from "@/hooks/useCompartir";
 import { ConfigHorarioProvider } from "@/hooks/useConfigHorario";
 
-import { CarreraProvider } from "@/app/[slug]/CarreraContext";
+import { CarreraProvider } from "@/features/horario/CarreraContext";
 import { carreraInternacional, obtenerTurnoElectivoInternacional } from "@/data/internacionales";
 import { diasSemana } from "@/lib/horario";
 
@@ -91,7 +90,6 @@ function InternacionalAppInner() {
                 if (claseInfo) {
                     const turnoExistente = obtenerTurnoElectivoInternacional(claseInfo.curso);
                     if (turnoExistente === turnoNuevo && claseInfo.curso !== item.curso) {
-                        const turnoNombre = turnoNuevo === 'manana' ? 'Turno Mañana (8:30 am - 1:30 pm)' : 'Turno Tarde (4:00 pm - 9:00 pm)';
                         setMensajeModal('Solo puedes seleccionar 1 curso por turno.');
                         errorModal.open();
                         return;
@@ -200,31 +198,37 @@ function InternacionalAppInner() {
                 onAgregarCurso={cursos.manejarAgregarPersonalizado}
             />
 
-            <ModalNota
-                isOpen={noteModal.isOpen}
-                onClose={noteModal.close}
-                instanceKey={celdaSeleccionada}
-                textoDefault={celdaSeleccionada ? notas.notasCelda[celdaSeleccionada]?.texto : ''}
-                colorDefault={celdaSeleccionada ? notas.notasCelda[celdaSeleccionada]?.color : undefined}
-                textColorDefault={celdaSeleccionada ? notas.notasCelda[celdaSeleccionada]?.textColor : undefined}
-                onSave={(datos) => {
-                    if (celdaSeleccionada) {
-                        notas.guardarNota(celdaSeleccionada, datos);
-                    }
-                }}
-            />
+            <Suspense fallback={null}>
+                {noteModal.isOpen && (
+                    <ModalNota
+                        isOpen={noteModal.isOpen}
+                        onClose={noteModal.close}
+                        instanceKey={celdaSeleccionada ?? ''}
+                        textoDefault={celdaSeleccionada ? notas.notasCelda[celdaSeleccionada]?.texto : ''}
+                        colorDefault={celdaSeleccionada ? notas.notasCelda[celdaSeleccionada]?.color : undefined}
+                        textColorDefault={celdaSeleccionada ? notas.notasCelda[celdaSeleccionada]?.textColor : undefined}
+                        onSave={(datos) => {
+                            if (celdaSeleccionada) {
+                                notas.guardarNota(celdaSeleccionada, datos);
+                            }
+                        }}
+                    />
+                )}
 
-            <ShareModal
-                isOpen={shareModal.isOpen}
-                onClose={shareModal.close}
-                dataUrl={compartir.shareDataUrl}
-                filename={compartir.shareFilename}
-                onCopy={compartir.copiarImagen}
-                onDownload={compartir.descargarImagen}
-                horarioPersonal={horarios.horarioPersonal}
-                notasCelda={notas.notasCelda}
-                horarioActivo={horarios.horarioActivo}
-            />
+                {shareModal.isOpen && (
+                    <ShareModal
+                        isOpen={shareModal.isOpen}
+                        onClose={shareModal.close}
+                        dataUrl={compartir.shareDataUrl}
+                        filename={compartir.shareFilename}
+                        onCopy={compartir.copiarImagen}
+                        onDownload={compartir.descargarImagen}
+                        horarioPersonal={horarios.horarioPersonal}
+                        notasCelda={notas.notasCelda}
+                        horarioActivo={horarios.horarioActivo}
+                    />
+                )}
+            </Suspense>
 
             <ConfigDrawer
                 isOpen={configDrawer.isOpen}

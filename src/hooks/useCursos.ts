@@ -54,13 +54,13 @@ export function useCursos({
     coloresAsignados, setColoresAsignados,
     coloresActuales,
     obtenerHorariosPorCurso,
-    onConflicto,
+    onConflicto: _onConflicto,
     onExito,
     setMensajeModal,
 }: UseCursosParams) {
     const [cicloSeleccionado, setCicloSeleccionado] = useState<string>('Primer Ciclo');
     const [draggedItem, setDraggedItem] = useState<CursoItem | null>(null);
-    const [conflictoInfo, setConflictoInfo] = useState<ConflictoInfo>({ cursoExistente: '', cursoNuevo: '' });
+    const [conflictoInfo] = useState<ConflictoInfo>({ cursoExistente: '', cursoNuevo: '' });
 
     const hayConflicto = detectarHayConflicto(horarioPersonal);
 

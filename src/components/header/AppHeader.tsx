@@ -1,5 +1,5 @@
-import Link from 'next/link';
-import { useCarrera } from '@/app/[slug]/CarreraContext';
+import { Link } from '@tanstack/react-router';
+import { useCarrera } from '@/features/horario/CarreraContext';
 import ExcelUploader from '@/components/excel/ExcelUploader';
 import { ChangeEvent } from 'react';
 
@@ -27,7 +27,7 @@ function AppHeader({ nombreArchivo, nombreArchivoTalleres, nombreArchivoElectivo
                     {/* Izquierda: Título y descripción */}
                     <div className="flex items-center gap-3 shrink-0">
                         <Link
-                            href="/"
+                            to="/"
                             title="Volver al inicio"
                             className="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-xl bg-surface-secondary hover:bg-overlay text-foreground transition-colors"
                         >
@@ -49,7 +49,8 @@ function AppHeader({ nombreArchivo, nombreArchivoTalleres, nombreArchivoElectivo
                     {hayArchivo && (
                         <div className="hidden xl:flex flex-1 justify-center mx-2">
                             <Link
-                                href={`/${slug}/malla`}
+                                to="/$slug/malla"
+                                params={{ slug }}
                                 className="group bg-surface-secondary/80 hover:bg-emerald-500/10 border border-overlay/80 hover:border-emerald-500/50 rounded-2xl px-4 py-2.5 flex flex-col text-left items-start justify-center transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 w-fit"
                                 title="Ver Malla Curricular"
                             >
@@ -85,7 +86,8 @@ function AppHeader({ nombreArchivo, nombreArchivoTalleres, nombreArchivoElectivo
                 <div className="block xl:hidden space-y-3 mt-3">
                     {/* Card 1: Malla Curricular */}
                     <Link
-                        href={`/${slug}/malla`}
+                        to="/$slug/malla"
+                                params={{ slug }}
                         className="group bg-emerald-500/10 border border-emerald-500/50 hover:bg-emerald-500/20 rounded-2xl shadow-md p-4 flex items-center justify-between transition-all w-full"
                         title="Ver Malla Curricular"
                     >

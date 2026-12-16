@@ -1,6 +1,6 @@
 import { Dropdown, Label } from '@heroui/react';
 import { Trash2, X } from 'lucide-react';
-import { useCarrera } from '@/app/[slug]/CarreraContext';
+import { useCarrera } from '@/features/horario/CarreraContext';
 import { useConfigHorario, acortarNombreProfesor, invertirOrdenProfesor } from '@/hooks/useConfigHorario';
 import { CursoItem } from '@/hooks/useCursos';
 import { ColorCelda } from '@/lib/colores';

@@ -18,7 +18,7 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
 
 export function useNotificaciones() {
     const suscribir = async (): Promise<ResultadoNotificacion> => {
-        const apiUrl = process.env.NEXT_PUBLIC_NOTIFICACIONES_URL?.replace(/\/+$/, "");
+        const apiUrl = import.meta.env.NEXT_PUBLIC_NOTIFICACIONES_URL?.replace(/\/+$/, "");
 
         if (!apiUrl) {
             return { success: false, message: "El servidor de notificaciones no está configurado (NEXT_PUBLIC_NOTIFICACIONES_URL)." };

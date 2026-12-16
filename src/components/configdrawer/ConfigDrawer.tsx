@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from 'react';
-import { Switch, Checkbox, CheckboxGroup, Slider, Button, ButtonGroup, Label, Accordion, NumberField, Description, FieldError } from "@heroui/react";
+import { useHydrated } from '@tanstack/react-router';
+import { Switch, Checkbox, CheckboxGroup, Slider, Button, ButtonGroup, Label, Accordion, NumberField, FieldError } from "@heroui/react";
 import { useTheme } from 'next-themes';
 
 import PaletaSelector from "@/components/configdrawer/PaletaSelector";
 import { useConfigHorario } from "@/hooks/useConfigHorario";
-import { Brush, Sun, Moon, Palette, UserRound, LayoutList, X, ChevronDown, Upload, Trash2 } from 'lucide-react';
+import { Brush, Sun, Moon, Palette, UserRound, LayoutList, X, ChevronDown, Upload } from 'lucide-react';
 
 const emptySubscribe = () => () => { };
 
@@ -49,6 +50,7 @@ function ConfigDrawer({
     cambiarPaleta,
 }) {
     const { config, actualizarConfig } = useConfigHorario();
+    const hydrated = useHydrated();
     const { setTheme, resolvedTheme } = useTheme();
     const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
     const esDark = mounted && resolvedTheme === 'dark';
@@ -85,6 +87,7 @@ function ConfigDrawer({
                 className="config-drawer-backdrop"
                 data-open={isOpen || undefined}
                 onClick={onClose}
+                aria-hidden="true"
             />
 
             {/* Panel */}
@@ -92,6 +95,7 @@ function ConfigDrawer({
                 className="config-drawer-panel"
                 data-open={isOpen || undefined}
                 aria-hidden={!isOpen}
+                inert={!isOpen ? true : undefined}
             >
                 {/* Header */}
                 <header className="flex items-center gap-2 px-4 py-3 border-b border-divider shrink-0">
@@ -100,6 +104,7 @@ function ConfigDrawer({
                     <button
                         type="button"
                         onClick={onClose}
+                        disabled={!hydrated}
                         className="p-1 rounded-lg hover:bg-surface-secondary transition-colors cursor-pointer"
                         aria-label="Cerrar"
                     >
@@ -192,7 +197,6 @@ function ConfigDrawer({
                                             {config.imagenFondo ? (
                                                 <div className="space-y-3">
                                                     <div className="relative w-full h-28 rounded-lg overflow-hidden border border-divider group bg-surface-secondary flex items-center justify-center">
-                                                        {/* eslint-disable-next-line @next/next/no-img-element */}
                                                         <img
                                                             src={config.imagenFondo}
                                                             alt="Vista previa fondo"

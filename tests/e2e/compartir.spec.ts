@@ -13,6 +13,7 @@ test.describe('Pruebas E2E de Rendimiento - Compartir Horario', () => {
 
         // Hacer clic en el botón de Compartir Horario
         const botonCompartir = page.getByRole('button', { name: /Compartir Horario/i }).first();
+        await expect(botonCompartir).toBeEnabled();
         await botonCompartir.click();
 
         // Esperar a que la imagen de la vista previa aparezca generada dentro del modal

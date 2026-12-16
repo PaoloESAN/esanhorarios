@@ -1,7 +1,7 @@
 import { useState, useEffect, ChangeEvent } from 'react';
 import { procesarArchivoExcel, aliasCorrecciones, HorariosParseados } from '@/lib/excel';
 import { normalizar } from '@/lib/horario';
-import { useCarrera } from '@/app/[slug]/CarreraContext';
+import { useCarrera } from '@/features/horario/CarreraContext';
 import { obtenerElectivosPorCarrera, LISTA_ELECTIVOS } from '@/data';
 import { encontrarElectivoInternacional } from '@/data/internacionales';
 
@@ -28,6 +28,7 @@ export function useExcel({ limpiarHorarioActual, setMensajeModal, onExito, onErr
 
     useEffect(() => {
         try {
+            // La restauración inicial se realiza una sola vez desde el almacenamiento externo.
             let saved = localStorage.getItem(storageKey);
 
             if (typeof window !== 'undefined') {
@@ -61,6 +62,7 @@ export function useExcel({ limpiarHorarioActual, setMensajeModal, onExito, onErr
             if (saved) {
                 const data = JSON.parse(saved);
                 if (data.nombreArchivo && data.horariosBase) {
+                    // eslint-disable-next-line react-hooks/set-state-in-effect -- Hidrata el estado desde localStorage al montar.
                     setNombreArchivo(data.nombreArchivo || '');
                     setNombreArchivoTalleres(data.nombreArchivoTalleres || '');
                     setNombreArchivoElectivos(data.nombreArchivoElectivos || '');
@@ -167,7 +169,7 @@ export function useExcel({ limpiarHorarioActual, setMensajeModal, onExito, onErr
             for (const [cursoNombreReal, secciones] of Object.entries(origenElectivos)) {
                 const realNorm = normalizar(cursoNombreReal);
 
-                let electivoEncontrado = electivosValidosObj.find(e => {
+                const electivoEncontrado = electivosValidosObj.find(e => {
                     const eNorm = normalizar(e.nombre);
                     if (realNorm === eNorm) return true;
                     if (realNorm.includes(eNorm)) return true;

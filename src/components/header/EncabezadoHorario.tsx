@@ -1,4 +1,5 @@
 import { Button, Tabs, Popover } from '@heroui/react';
+import { useHydrated } from '@tanstack/react-router';
 import {
     Trash2, Share2, BadgeCheck, Brush,
 } from 'lucide-react';
@@ -99,6 +100,8 @@ function EncabezadoHorario({
     abrirShareModal,
     abrirConfigDrawer,
 }: EncabezadoHorarioProps) {
+    const hydrated = useHydrated();
+
     return (
         <>
             {/* ── MOBILE ───────────────────────────────────────────── */}
@@ -114,6 +117,8 @@ function EncabezadoHorario({
                 <div className="flex w-full gap-3">
                     <Button
                         onPress={abrirConfigDrawer}
+                        isDisabled={!hydrated}
+                        aria-busy={!hydrated}
                         size="sm"
                         variant="secondary"
                         className="flex-1 border border-warning-200 shadow-sm inline-flex items-center justify-center gap-2"
@@ -123,6 +128,8 @@ function EncabezadoHorario({
                     </Button>
                     <Button
                         onPress={abrirShareModal}
+                        isDisabled={!hydrated}
+                        aria-busy={!hydrated}
                         size="sm"
                         variant="secondary"
                         className="flex-1 shadow-sm border border-success-200 inline-flex items-center justify-center gap-2"
@@ -153,6 +160,8 @@ function EncabezadoHorario({
                     <div className="h-10 flex items-center gap-3 shrink-0">
                         <Button
                             onPress={abrirConfigDrawer}
+                            isDisabled={!hydrated}
+                            aria-busy={!hydrated}
                             size="sm"
                             variant="secondary"
                             className="h-full px-6 border border-warning-200 shadow-sm inline-flex items-center justify-center gap-2"
@@ -162,6 +171,8 @@ function EncabezadoHorario({
                         </Button>
                         <Button
                             onPress={abrirShareModal}
+                            isDisabled={!hydrated}
+                            aria-busy={!hydrated}
                             size="sm"
                             variant="secondary"
                             className="h-full px-6 shadow-sm border border-success-200 whitespace-nowrap min-w-fit inline-flex items-center justify-center gap-2"

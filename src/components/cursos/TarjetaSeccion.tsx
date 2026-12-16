@@ -1,4 +1,4 @@
-import { DragEvent, MouseEvent, useState } from 'react';
+import { DragEvent, MouseEvent } from 'react';
 import { Search } from 'lucide-react';
 import { Tooltip } from '@heroui/react';
 
@@ -47,9 +47,13 @@ function TarjetaSeccion({
                 curso: nombreCursoAMostrar, profesor: seccionData.profesor, seccion: seccionData.seccion, id: seccionData.id,
             })}
             onClick={() => {
-                estaSeleccionado ? onRemover(seccionData.id) : onAgregar({
-                    curso: nombreCursoAMostrar, profesor: seccionData.profesor, seccion: seccionData.seccion, id: seccionData.id,
-                });
+                if (estaSeleccionado) {
+                    onRemover(seccionData.id);
+                } else {
+                    onAgregar({
+                        curso: nombreCursoAMostrar, profesor: seccionData.profesor, seccion: seccionData.seccion, id: seccionData.id,
+                    });
+                }
             }}
             className={`p-2.5 border rounded-xl transition-all ${estaSeleccionado
                 ? 'bg-surface border-divider cursor-pointer hover:bg-overlay'

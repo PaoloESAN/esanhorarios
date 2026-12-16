@@ -1,9 +1,9 @@
 "use client";
 
 import { Button } from "@heroui/react";
-import { Sun, Moon, Bell } from "lucide-react";
-import { useTheme } from "next-themes";
-import { useSyncExternalStore, useState } from "react";
+import { Bell } from "lucide-react";
+import { useState } from "react";
+import { useHydrated } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import FacultadesCard from "./FacultadesCard";
 import NotificacionModal from "../modales/NotificacionModal";
@@ -12,11 +12,8 @@ import ErrorModal from "../modales/ErrorModal";
 import { useNotificaciones } from "@/hooks/useNotificaciones";
 import { COLUMNAS } from "./data";
 
-const emptySubscribe = () => () => { };
-
 export default function Landing() {
-    const { resolvedTheme, setTheme } = useTheme();
-    const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+    const hydrated = useHydrated();
     const [expandedFacultad, setExpandedFacultad] = useState<string | null>(null);
     const [modalNotificacionesOpen, setModalNotificacionesOpen] = useState(false);
     const [suscripcionCargando, setSuscripcionCargando] = useState(false);
@@ -76,6 +73,8 @@ export default function Landing() {
                     {!expandedFacultad && (
                         <Button
                             onPress={() => setModalNotificacionesOpen(true)}
+                            isDisabled={!hydrated}
+                            aria-busy={!hydrated}
                             className="mb-2 md:mb-4 bg-black/70 dark:bg-black/80 backdrop-blur-md text-white hover:bg-black/90 hover:scale-105 transition-all shadow-lg border border-white/20 px-6 py-6 text-base md:text-lg font-bold rounded-full"
                             aria-label="Notifícame"
                         >
@@ -86,6 +85,7 @@ export default function Landing() {
                     <FacultadesCard
                         expandedFacultad={expandedFacultad}
                         setExpandedFacultad={setExpandedFacultad}
+                        hydrated={hydrated}
                     />
                 </div>
             </div>

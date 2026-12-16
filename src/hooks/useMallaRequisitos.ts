@@ -66,8 +66,8 @@ const obtenerInfoRequisito = (nombreCurso: string, prerreqMap: Record<string, an
                     creditosRequeridos = parseInt(matchCred[1], 10);
                 }
 
-                let prerequisitos: string[] = [];
-                let prerequisitosOpciones: string[][] = [];
+                const prerequisitos: string[] = [];
+                const prerequisitosOpciones: string[][] = [];
 
                 if (!creditosRequeridos) {
                     if (reqTexto.includes('/')) {

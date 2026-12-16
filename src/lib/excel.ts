@@ -65,9 +65,9 @@ export const extraerHorarios = (textoHorario: string): HorarioExtraido[] => {
         let match;
         while ((match = pattern.exec(textoHorario)) !== null) {
             const horaInicio = parseInt(match[1]);
-            const minutoInicio = parseInt(match[2]);
-            const horaFin = parseInt(match[3]);
-            const minutoFin = parseInt(match[4]);
+            const _minutoInicio = parseInt(match[2]);
+            const _horaFin = parseInt(match[3]);
+            const _minutoFin = parseInt(match[4]);
             const aula = match[5] || null;
 
             const horarioFormateado = `${horaInicio.toString().padStart(2, '0')}:30-${(horaInicio + 1).toString().padStart(2, '0')}:15`;

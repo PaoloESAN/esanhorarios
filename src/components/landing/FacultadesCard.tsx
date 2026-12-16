@@ -1,7 +1,6 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
-import Link from "next/link";
+import { Link } from "@tanstack/react-router";
 import { Card, Button } from "@heroui/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, Lock, X } from "lucide-react";
@@ -10,9 +9,10 @@ import { COLUMNAS } from "./data";
 export interface FacultadesCardProps {
     expandedFacultad: string | null;
     setExpandedFacultad: (facultad: string | null) => void;
+    hydrated: boolean;
 }
 
-export default function FacultadesCard({ expandedFacultad, setExpandedFacultad }: FacultadesCardProps) {
+export default function FacultadesCard({ expandedFacultad, setExpandedFacultad, hydrated }: FacultadesCardProps) {
     return (
         <div className="bg-transparent p-4 md:p-8 lg:p-12 overflow-hidden mx-auto w-full">
             <AnimatePresence mode="wait">
@@ -35,6 +35,9 @@ export default function FacultadesCard({ expandedFacultad, setExpandedFacultad }
                                 >
                                     <button
                                         type="button"
+                                        aria-label={col.facultad}
+                                        disabled={!hydrated}
+                                        aria-busy={!hydrated}
                                         onClick={() => setExpandedFacultad(col.facultad)}
                                         className="w-full h-full text-left"
                                     >
@@ -109,7 +112,8 @@ export default function FacultadesCard({ expandedFacultad, setExpandedFacultad }
                                                 transition={{ duration: 0.12, delay: idx * 0.03 }}
                                             >
                                                 <Link
-                                                    href={`/${carrera.slug}`}
+                                                    to="/$slug"
+                                                    params={{ slug: carrera.slug }}
                                                     className="flex items-center justify-between h-auto py-4 md:py-5 px-5 text-white text-sm md:text-base font-bold w-full rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
                                                     style={{ backgroundColor: col.color }}
                                                 >

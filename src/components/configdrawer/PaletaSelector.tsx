@@ -1,6 +1,6 @@
 "use client";
 
-import { Select, Label, ListBox } from '@heroui/react';
+import { Select, ListBox } from '@heroui/react';
 import { PALETAS_NOMBRES, PALETA_PREVIEW_COLORS } from '@/constants';
 import { ColorCelda } from '@/lib/colores';
 
@@ -14,7 +14,7 @@ export interface PaletaSelectorProps {
     className?: string;
 }
 
-function PaletaSelector({ paletaSeleccionada, coloresActuales, onChange, size = 'sm', className = '' }: PaletaSelectorProps) {
+function PaletaSelector({ paletaSeleccionada, onChange, size = 'sm', className = '' }: PaletaSelectorProps) {
 
     const handleChange = (selected: any) => {
         if (selected && selected !== paletaSeleccionada) onChange(selected);

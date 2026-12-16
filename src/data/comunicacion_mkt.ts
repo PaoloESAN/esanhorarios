@@ -1,4 +1,4 @@
-import { Carrera } from "./index";
+import type { Carrera } from "./index.ts";
 
 export const comunicacion_mkt: Carrera = {
     nombre: "Comunicación Empresarial y Marketing Digital",

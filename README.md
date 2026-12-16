@@ -1,7 +1,7 @@
 ![Captura de pantalla](./screenshots/captura.png)
 # ESAN Horarios
 
-Aplicación web interactiva para la gestión y creación de horarios académicos de la Universidad ESAN, desarrollada con Next.js y HeroUI.
+Aplicación web interactiva para la gestión y creación de horarios académicos de la Universidad ESAN, desarrollada con TanStack Start y HeroUI.
 [Ver la página](https://esanhorarios.vercel.app)
 
 ## Cómo Usar
@@ -37,8 +37,8 @@ Aplicación web interactiva para la gestión y creación de horarios académicos
 ## Inicio Rápido
 
 ### Prerrequisitos
-- Node.js 18.17 o superior
-- npm, yarn, pnpm o bun
+- Node.js 24 o superior
+- pnpm 12 (también puedes usar npm, yarn o bun)
 
 ### Instalación
 
@@ -70,16 +70,20 @@ bun dev
 
 4. Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 
+## Rutas y prerenderizado
+
+La aplicación conserva las 38 URLs existentes y añade `/internacional/malla` para que el enlace de malla internacional no termine en un 404. En total hay 39 URLs: `/`, `/internacional`, `/internacional/malla` y las páginas `/{carrera}` y `/{carrera}/malla` de las 18 carreras. `vite.config.ts` genera el prerenderizado de todas ellas a partir del registro de `src/data/index.ts`. Las carreras desconocidas devuelven un 404 real.
+
 ## Tecnologías Utilizadas
 
-- **[Next.js 16](https://nextjs.org/)** - Framework de React con App Router
+- **[TanStack Start](https://tanstack.com/start/)** - Framework full-stack de React con TanStack Router, Vite y Nitro
 - **[React 19.2](https://react.dev/)** - Biblioteca de interfaz de usuario
-- **[HeroUI v3](https://heroui.com/)** - Biblioteca de componentes UI moderna
+- **[HeroUI 3.2.9](https://heroui.com/)** - Biblioteca de componentes UI moderna
 - **[Tailwind CSS 4](https://tailwindcss.com/)** - Framework de CSS utility-first
 - **[Framer Motion](https://www.framer.com/motion/)** - Biblioteca de animaciones
 - **[Lucide React](https://lucide.dev/)** - Biblioteca de íconos SVG
 - **[XLSX](https://sheetjs.com/)** - Procesamiento de archivos Excel
-- **[html2canvas-pro](https://github.com/yorickshan/html2canvas-pro)** - Exportación de DOM a imagen
+- **[html2canvas-pro 2.6.6](https://github.com/yorickshan/html2canvas-pro)** - Exportación de DOM a imagen
 - **[Vitest](https://vitest.dev/)** - Framework de pruebas
 
 ## Tests
@@ -101,16 +105,16 @@ yarn test
 También puedes ejecutar un test individual para un curso específico:
 
 ```bash
-npm run test:curso
+npm run test:horario -- run
 ```
 o si usas yarn/pnpm/bun:
 ```bash
-yarn test:curso
+yarn test:horario run
 ```
 
 ## Sistema de Notificaciones (Web Push)
 
-El proyecto tiene dos partes para las notificaciones: el **frontend** (Next.js, desplegado en Vercel) y un **servidor independiente** (Bun + Elysia, desplegado en Railway) ubicado en `notificaciones/`.
+El proyecto tiene dos partes para las notificaciones: el **frontend** (TanStack Start, desplegado en Vercel mediante Nitro) y un **servidor independiente** (Bun + Elysia, desplegado en Railway) ubicado en `notificaciones/`.
 
 ### Flujo
 1. El usuario pulsa "Notifícame" en la landing.
@@ -135,7 +139,7 @@ Deploy del servicio `notificaciones/` con Bun (`bun install && bun run start`).
 
 | Variable | Descripción |
 | --- | --- |
-| `NEXT_PUBLIC_NOTIFICACIONES_URL` | URL pública del servidor de Railway (sin barra final), ej. `https://notificaciones.up.railway.app` |
+| `NEXT_PUBLIC_NOTIFICACIONES_URL` | URL pública del servidor de Railway (sin barra final), ej. `https://notificaciones.up.railway.app`. Vite expone este prefijo público de forma explícita en `vite.config.ts` para conservar la configuración existente. |
 
 ### Generar llaves VAPID
 Si necesitas generar un par nuevo:
@@ -157,13 +161,18 @@ favicon, icono y badge: <a href="https://www.flaticon.es/iconos-gratis/calendari
 ## Comandos Disponibles
 
 ```bash
-npm run dev      # Inicia el servidor de desarrollo con Turbopack
-npm run build    # Construye la aplicación para producción
-npm run start    # Inicia el servidor de producción
-npm run lint     # Ejecuta el linter de ESLint
-npm run test     # Ejecuta los tests
-npm run test:curso # Ejecuta un test individual para un curso
+pnpm dev            # Servidor de desarrollo en http://localhost:3000
+pnpm build          # Build de producción, prerender de 39 páginas y typecheck
+pnpm start          # Servidor Nitro de producción (.output/server/index.mjs)
+pnpm lint           # ESLint sin errores ni advertencias
+pnpm typecheck      # Verificación de TypeScript
+pnpm test --run     # Tests unitarios con Vitest
+pnpm test:horario run # Tests de horario y parser de Excel
+pnpm test:e2e       # Tests E2E contra el servidor de desarrollo
+pnpm test:e2e:prod  # Build y tests E2E contra la salida de producción
 ```
+
+Las pruebas E2E cubren las 39 URLs, metadatos, 404, navegación, persistencia de malla, service worker y exportación de imagen en escritorio y móvil. Las pruebas de `tests/cursos/` necesitan un Excel actualizado en `tests/excel/`; con un archivo que no incluya todos los cursos esperados, sus aserciones de cobertura fallarán independientemente del framework.
 
 ## Contribuciones
 

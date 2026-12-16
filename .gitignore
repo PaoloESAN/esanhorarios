@@ -13,9 +13,14 @@
 # testing
 /coverage
 
-# next.js
+# framework builds
 /.next/
 /out/
+/.output/
+/.tanstack/
+/.nitro/
+/dist/
+/.vite/
 
 # production
 /build
@@ -40,6 +45,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+/src/routeTree.gen.ts
 
 # Playwright
 node_modules/

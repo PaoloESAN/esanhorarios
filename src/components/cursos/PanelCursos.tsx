@@ -1,7 +1,7 @@
 import { useRef, useEffect, useMemo, useState, ChangeEvent, DragEvent } from 'react';
-import Link from 'next/link';
+import { Link } from '@tanstack/react-router';
 import { Button, Select, Label, ListBox, Chip, ScrollShadow, Tooltip } from '@heroui/react';
-import { useCarrera } from '@/app/[slug]/CarreraContext';
+import { useCarrera } from '@/features/horario/CarreraContext';
 import { Plus, BadgeCheck, CloudUpload, FileText, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import TarjetaSeccion from './TarjetaSeccion';
 import PantallaSubirExcel from '@/components/excel/PantallaSubirExcel';
@@ -39,18 +39,13 @@ function PanelCursos({
     onAbrirModalCursoPersonalizado,
     onCargaArchivo,
     onCargaTalleres,
-    onCargaElectivos,
     onCargaArchivosDirectos,
-    cargandoTalleres,
-    cargandoElectivos = false,
     nombreArchivoTalleres,
-    nombreArchivoElectivos = '',
 }: PanelCursosProps) {
     const { slug, cursosPorCiclo, obtenerCreditos, esCursoBloqueado, esCursoAprobado, obtenerRequisitosFaltantes } = useCarrera();
     const hayArchivo = Boolean(nombreArchivo);
     const listaRef = useRef<HTMLDivElement>(null);
     const talleresInputRef = useRef<HTMLInputElement>(null);
-    const electivosInputRef = useRef<HTMLInputElement>(null);
     const [tooltipAbierto, setTooltipAbierto] = useState<string | null>(null);
     const [cursosExpandidos, setCursosExpandidos] = useState<Record<string, boolean>>({});
 
@@ -80,18 +75,6 @@ function PanelCursos({
     const hayAlgunTallerEnExcel = hayArchivo && Object.values(cursosPorCiclo).some(cursos =>
         cursos.some(c => esTaller(c) && obtenerHorariosPorCurso(c).length > 0)
     );
-
-    const handleOpenTalleresPicker = () => {
-        if (!talleresInputRef.current || cargandoTalleres) return;
-        talleresInputRef.current.value = '';
-        talleresInputRef.current.click();
-    };
-
-    const handleOpenElectivosPicker = () => {
-        if (!electivosInputRef.current || cargandoElectivos) return;
-        electivosInputRef.current.value = '';
-        electivosInputRef.current.click();
-    };
 
     return (
         <>
@@ -237,7 +220,8 @@ function PanelCursos({
                                                     Los electivos internacionales cuentan con su propio creador especial de horarios.
                                                 </span>
                                                 <Link
-                                                    href={`/internacional?from=${slug}`}
+                                                    to="/internacional"
+                                                    search={{ from: slug }}
                                                     target="_blank"
                                                     className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-accent hover:bg-accent-hover px-3.5 py-2 rounded-xl transition-all shadow-md cursor-pointer"
                                                 >
@@ -347,7 +331,8 @@ function PanelCursos({
                 <div className="flex flex-col gap-3 md:gap-4">
                     {/* Card de Malla Curricular arriba del excel */}
                     <Link
-                        href={`/${slug}/malla`}
+                        to="/$slug/malla"
+                        params={{ slug }}
                         className="group bg-emerald-500/10 border border-emerald-500/50 hover:bg-emerald-500/20 rounded-2xl shadow-md p-4 flex items-center justify-between transition-all w-full"
                         title="Ver Malla Curricular"
                     >
