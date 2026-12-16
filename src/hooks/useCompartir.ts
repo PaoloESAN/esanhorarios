@@ -1,54 +1,188 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { generarImagenHorario } from "@/lib/compartir";
+import { useCarrera } from "@/features/horario/CarreraContext";
+import { useConfigHorario } from "@/hooks/useConfigHorario";
+import type { CursoItem } from "@/hooks/useCursos";
+import type { NotaCelda } from "@/hooks/useNotas";
+import type { ColorCelda } from "@/lib/colores";
 
 export interface UseCompartirParams {
   horarioActivo: number;
   resolvedTheme: string;
+  horarioPersonal: Record<string, CursoItem | CursoItem[]>;
+  coloresAsignados: Map<string, ColorCelda>;
+  coloresActuales: ColorCelda[];
+  notasCelda: Record<string, NotaCelda>;
   onAbrirModal?: () => void;
   setMensajeModal?: (msg: string) => void;
   onExito?: () => void;
   onError?: () => void;
 }
 
+interface CacheEntry {
+  key: string;
+  blob: Blob;
+  url: string;
+}
+
 const preloadHtml2Canvas = () => import("html2canvas-pro");
 
+function crearCacheKey({
+  slug,
+  horarioActivo,
+  resolvedTheme,
+  horarioPersonal,
+  coloresAsignados,
+  coloresActuales,
+  notasCelda,
+  config,
+  isMobile,
+  devicePixelRatio,
+}: {
+  slug: string;
+  horarioActivo: number;
+  resolvedTheme: string;
+  horarioPersonal: Record<string, CursoItem | CursoItem[]>;
+  coloresAsignados: Map<string, ColorCelda>;
+  coloresActuales: ColorCelda[];
+  notasCelda: Record<string, NotaCelda>;
+  config: unknown;
+  isMobile: boolean;
+  devicePixelRatio: number;
+}) {
+  const ordenar = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(ordenar);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(
+        Object.entries(value as Record<string, unknown>)
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([key, item]) => [key, ordenar(item)]),
+      );
+    }
+    return value;
+  };
+
+  return JSON.stringify({
+    version: 1,
+    slug,
+    horarioActivo,
+    resolvedTheme,
+    horarioPersonal: ordenar(horarioPersonal),
+    coloresAsignados: ordenar(Object.fromEntries(coloresAsignados)),
+    coloresActuales,
+    notasCelda: ordenar(notasCelda),
+    config: ordenar(config),
+    isMobile,
+    devicePixelRatio,
+  });
+}
+
 /**
- * Gestiona la generación, copia y descarga de la imagen del horario.
+ * Genera y cachea la imagen del horario por contenido y configuración.
+ * Mantiene una imagen vigente por horario y otra en proceso para evitar
+ * exportaciones repetidas o carreras entre solicitudes.
  */
 export function useCompartir({
   horarioActivo,
   resolvedTheme,
+  horarioPersonal,
+  coloresAsignados,
+  coloresActuales,
+  notasCelda,
   onAbrirModal,
   setMensajeModal,
   onExito,
   onError,
 }: UseCompartirParams) {
+  const { slug } = useCarrera();
+  const { config } = useConfigHorario();
   const [shareDataUrl, setShareDataUrl] = useState<string | null>(null);
   const [shareBlob, setShareBlob] = useState<Blob | null>(null);
-  const [shareFilename, setShareFilename] = useState<string>("mi-horario.png");
-  const previousObjectUrlRef = useRef<string | null>(null);
+  const [shareFilename, setShareFilename] = useState("mi-horario.png");
+  const cacheRef = useRef<Map<string, CacheEntry>>(new Map());
+  const inFlightRef = useRef<Map<string, Promise<Blob | null>>>(new Map());
+  const mountedRef = useRef(true);
+
+  const isMobile =
+    typeof window !== "undefined" &&
+    window.matchMedia("(max-width: 768px)").matches;
+  const devicePixelRatio =
+    typeof window === "undefined" ? 1 : window.devicePixelRatio;
+  const cacheKey = crearCacheKey({
+    slug,
+    horarioActivo,
+    resolvedTheme,
+    horarioPersonal,
+    coloresAsignados,
+    coloresActuales,
+    notasCelda,
+    config,
+    isMobile,
+    devicePixelRatio,
+  });
+
+  const mostrarImagen = (entry: CacheEntry) => {
+    if (!mountedRef.current) return;
+    setShareBlob(entry.blob);
+    setShareDataUrl(entry.url);
+  };
+
+  const generarYGuardar = useCallback(async (key: string): Promise<Blob | null> => {
+    const existente = inFlightRef.current.get(key);
+    if (existente) return existente;
+
+    const promesa = generarImagenHorario({ tema: resolvedTheme })
+      .then((blob) => {
+        if (blob && !cacheRef.current.has(key)) {
+          cacheRef.current.set(key, {
+            key,
+            blob,
+            url: URL.createObjectURL(blob),
+          });
+        }
+        return blob;
+      })
+      .finally(() => {
+        inFlightRef.current.delete(key);
+      });
+
+    inFlightRef.current.set(key, promesa);
+    return promesa;
+  }, [resolvedTheme]);
 
   useEffect(() => {
-    preloadHtml2Canvas();
-  }, []);
-
-  useEffect(() => {
+    mountedRef.current = true;
+    const cache = cacheRef.current;
+    void preloadHtml2Canvas();
     return () => {
-      if (previousObjectUrlRef.current) {
-        URL.revokeObjectURL(previousObjectUrlRef.current);
+      mountedRef.current = false;
+      for (const entry of cache.values()) {
+        URL.revokeObjectURL(entry.url);
       }
+      cache.clear();
     };
   }, []);
 
+  useEffect(() => {
+    if (cacheRef.current.has(cacheKey)) return;
+    void generarYGuardar(cacheKey);
+  }, [cacheKey, generarYGuardar]);
+
   const abrirShareModal = async () => {
-    const filename = `horario-${horarioActivo}.png`;
-    setShareFilename(filename);
-    setShareDataUrl(null);
-    setShareBlob(null);
+    setShareFilename(`horario-${horarioActivo}.png`);
     onAbrirModal?.();
 
-    const imageBlob = await generarImagenHorario({ tema: resolvedTheme });
+    const imagenCacheada = cacheRef.current.get(cacheKey);
+    if (imagenCacheada) {
+      mostrarImagen(imagenCacheada);
+      return;
+    }
+
+    setShareDataUrl(null);
+    setShareBlob(null);
+    const imageBlob = await generarYGuardar(cacheKey);
     if (!imageBlob) {
+      if (!mountedRef.current) return;
       setMensajeModal?.(
         "No se pudo generar la imagen del horario. Inténtalo nuevamente.",
       );
@@ -56,14 +190,10 @@ export function useCompartir({
       return;
     }
 
-    if (previousObjectUrlRef.current) {
-      URL.revokeObjectURL(previousObjectUrlRef.current);
+    const imagenGenerada = cacheRef.current.get(cacheKey);
+    if (imagenGenerada) {
+      mostrarImagen(imagenGenerada);
     }
-
-    const objectUrl = URL.createObjectURL(imageBlob);
-    previousObjectUrlRef.current = objectUrl;
-    setShareBlob(imageBlob);
-    setShareDataUrl(objectUrl);
   };
 
   const copiarImagen = async () => {

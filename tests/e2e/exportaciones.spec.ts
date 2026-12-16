@@ -27,6 +27,44 @@ test('descarga el horario como PNG y XLSX', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('reutiliza la misma imagen si el horario no cambia', async ({ page }) => {
+  await page.goto('/ti')
+  const boton = page.getByRole('button', { name: /Compartir Horario/i }).first()
+  await expect(boton).toBeEnabled()
+  const imagen = page.locator('img[alt="Previsualización del horario"]')
+  await boton.click()
+  await expect(imagen).toBeVisible()
+  const primeraUrl = await imagen.getAttribute('src')
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click()
+  await boton.click()
+  await expect(imagen).toBeVisible()
+
+  expect(await imagen.getAttribute('src')).toBe(primeraUrl)
+})
+
+test('cambiar de horario genera una imagen distinta', async ({ page }) => {
+  await page.goto('/ti')
+  const boton = page.getByRole('button', { name: /Compartir Horario/i }).first()
+  await expect(boton).toBeEnabled()
+  const imagen = page.locator('img[alt="Previsualización del horario"]')
+
+  await boton.click()
+  await expect(imagen).toBeVisible()
+  const primeraUrl = await imagen.getAttribute('src')
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click()
+
+  await page.getByRole('tab', { name: '2', exact: true }).click()
+  await boton.click()
+  await expect(imagen).toBeVisible()
+  expect(await imagen.getAttribute('src')).not.toBe(primeraUrl)
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click()
+
+  await page.getByRole('tab', { name: '1', exact: true }).click()
+  await boton.click()
+  await expect(imagen).toBeVisible()
+  expect(await imagen.getAttribute('src')).toBe(primeraUrl)
+})
+
 test('personalizar solo es accesible tras hidratar y se cierra correctamente', async ({ page }) => {
   await page.goto('/ti')
   const boton = page.getByRole('button', { name: 'Personalizar', exact: true }).first()

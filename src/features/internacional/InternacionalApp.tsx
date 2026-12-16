@@ -104,6 +104,10 @@ function InternacionalAppInner() {
     const compartir = useCompartir({
         horarioActivo: horarios.horarioActivo,
         resolvedTheme: 'light',
+        horarioPersonal: horarios.horarioPersonal,
+        coloresAsignados: horarios.coloresAsignados,
+        coloresActuales: paleta.coloresActuales,
+        notasCelda: notas.notasCelda,
         onAbrirModal: shareModal.open,
         setMensajeModal,
         onExito: successModal.open,
