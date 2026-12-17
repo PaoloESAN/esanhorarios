@@ -1,5 +1,7 @@
-import { Modal, Button, Spinner } from "@heroui/react";
-import { BellRing } from 'lucide-react';
+import { Modal } from '@heroui/react/modal';
+import { Button } from '@heroui/react/button';
+import { Spinner } from '@heroui/react/spinner';
+import BellRing from 'lucide-react/dist/esm/icons/bell-ring.mjs';
 
 export interface NotificacionModalProps {
     isOpen: boolean;

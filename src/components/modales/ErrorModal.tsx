@@ -1,5 +1,6 @@
-import { Modal, Button } from "@heroui/react";
-import { X } from 'lucide-react';
+import { Modal } from '@heroui/react/modal';
+import { Button } from '@heroui/react/button';
+import X from 'lucide-react/dist/esm/icons/x.mjs';
 
 export interface ErrorModalProps {
     isOpen: boolean;

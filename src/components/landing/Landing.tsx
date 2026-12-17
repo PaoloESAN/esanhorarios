@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@heroui/react";
-import { Bell } from "lucide-react";
+import { Button } from '@heroui/react/button';
+import Bell from 'lucide-react/dist/esm/icons/bell.mjs';
 import { useState } from "react";
 import { useHydrated } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";

@@ -1,5 +1,6 @@
-import { Modal, Button } from "@heroui/react";
-import { TriangleAlert } from 'lucide-react';
+import { Modal } from '@heroui/react/modal';
+import { Button } from '@heroui/react/button';
+import TriangleAlert from 'lucide-react/dist/esm/icons/triangle-alert.mjs';
 import { ConflictoInfo } from "@/hooks/useCursos";
 
 export interface ConflictModalProps {

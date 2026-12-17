@@ -1,6 +1,7 @@
 import { useRef, useState, ChangeEvent, DragEvent } from 'react';
-import { Button } from '@heroui/react';
-import { FileText, CloudUpload } from 'lucide-react';
+import { Button } from '@heroui/react/button';
+import FileText from 'lucide-react/dist/esm/icons/file-text.mjs';
+import CloudUpload from 'lucide-react/dist/esm/icons/cloud-upload.mjs';
 
 export interface PantallaSubirExcelProps {
     cargandoArchivo: boolean;

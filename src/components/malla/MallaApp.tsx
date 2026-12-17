@@ -2,10 +2,10 @@
 
 import React, { useState, useEffect, useMemo, useSyncExternalStore } from "react";
 import { Link, useHydrated } from "@tanstack/react-router";
-import { Checkbox } from "@heroui/react";
+import { Checkbox } from '@heroui/react/checkbox';
 import { Carrera, RequisitoCurso } from "@/data";
 import { motion } from "framer-motion";
-import { Calendar } from "lucide-react";
+import Calendar from 'lucide-react/dist/esm/icons/calendar.mjs';
 
 interface MallaAppProps {
     carrera: Carrera;

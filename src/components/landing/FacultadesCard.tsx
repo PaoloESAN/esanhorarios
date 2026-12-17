@@ -1,9 +1,12 @@
 "use client";
 
 import { Link } from "@tanstack/react-router";
-import { Card, Button } from "@heroui/react";
+import { Card } from '@heroui/react/card';
+import { Button } from '@heroui/react/button';
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, Lock, X } from "lucide-react";
+import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs';
+import Lock from 'lucide-react/dist/esm/icons/lock.mjs';
+import X from 'lucide-react/dist/esm/icons/x.mjs';
 import { COLUMNAS } from "./data";
 
 export interface FacultadesCardProps {

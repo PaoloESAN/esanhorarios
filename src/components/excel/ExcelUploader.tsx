@@ -1,6 +1,7 @@
 import { useRef, ChangeEvent } from 'react';
-import { Button } from '@heroui/react';
-import { CloudUpload, FileText } from 'lucide-react';
+import { Button } from '@heroui/react/button';
+import CloudUpload from 'lucide-react/dist/esm/icons/cloud-upload.mjs';
+import FileText from 'lucide-react/dist/esm/icons/file-text.mjs';
 
 export interface ExcelUploaderProps {
     nombreArchivo: string;

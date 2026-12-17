@@ -1,5 +1,9 @@
-import { Modal, Button } from "@heroui/react";
-import { Share2, Copy, Download, FileSpreadsheet } from 'lucide-react';
+import { Modal } from '@heroui/react/modal';
+import { Button } from '@heroui/react/button';
+import Share2 from 'lucide-react/dist/esm/icons/share-2.mjs';
+import Copy from 'lucide-react/dist/esm/icons/copy.mjs';
+import Download from 'lucide-react/dist/esm/icons/download.mjs';
+import FileSpreadsheet from 'lucide-react/dist/esm/icons/file-spreadsheet.mjs';
 import { diasSemana, generarHorarios } from '@/lib/horario';
 import { useConfigHorario, acortarNombreProfesor, invertirOrdenProfesor } from '@/hooks/useConfigHorario';
 import { CursoItem } from "@/hooks/useCursos";

@@ -1,6 +1,9 @@
 import { DragEvent } from 'react';
-import { ScrollShadow, Chip } from '@heroui/react';
-import { Globe, Sun, Moon } from 'lucide-react';
+import { ScrollShadow } from '@heroui/react/scroll-shadow';
+import { Chip } from '@heroui/react/chip';
+import Globe from 'lucide-react/dist/esm/icons/globe.mjs';
+import Sun from 'lucide-react/dist/esm/icons/sun.mjs';
+import Moon from 'lucide-react/dist/esm/icons/moon.mjs';
 import TarjetaSeccion from './TarjetaSeccion';
 import { CursoItem } from '@/hooks/useCursos';
 import {

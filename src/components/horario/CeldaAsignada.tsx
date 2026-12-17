@@ -1,5 +1,7 @@
-import { Dropdown, Label } from '@heroui/react';
-import { Trash2, X } from 'lucide-react';
+import { Dropdown } from '@heroui/react/dropdown';
+import { Label } from '@heroui/react/label';
+import Trash2 from 'lucide-react/dist/esm/icons/trash-2.mjs';
+import X from 'lucide-react/dist/esm/icons/x.mjs';
 import { useCarrera } from '@/features/horario/CarreraContext';
 import { useConfigHorario, acortarNombreProfesor, invertirOrdenProfesor } from '@/hooks/useConfigHorario';
 import { CursoItem } from '@/hooks/useCursos';

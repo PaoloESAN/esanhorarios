@@ -1,8 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Select, Label, ListBox, Modal, Input, TextField } from "@heroui/react";
-import { Plus, Trash2 } from 'lucide-react';
+import { Button } from '@heroui/react/button';
+import { Select } from '@heroui/react/select';
+import { Label } from '@heroui/react/label';
+import { ListBox } from '@heroui/react/list-box';
+import { Modal } from '@heroui/react/modal';
+import { Input } from '@heroui/react/input';
+import { TextField } from '@heroui/react/textfield';
+import Plus from 'lucide-react/dist/esm/icons/plus.mjs';
+import Trash2 from 'lucide-react/dist/esm/icons/trash-2.mjs';
 
 interface SelectOption {
     value: string;

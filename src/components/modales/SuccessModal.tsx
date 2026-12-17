@@ -1,5 +1,6 @@
-import { Modal, Button } from "@heroui/react";
-import { Check } from 'lucide-react';
+import { Modal } from '@heroui/react/modal';
+import { Button } from '@heroui/react/button';
+import Check from 'lucide-react/dist/esm/icons/check.mjs';
 
 export interface SuccessModalProps {
     isOpen: boolean;

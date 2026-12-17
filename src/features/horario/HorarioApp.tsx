@@ -1,7 +1,7 @@
 "use client";
 
 import { lazy, Suspense, useState, useEffect } from "react";
-import { useOverlayState } from "@heroui/react";
+import { useModalState } from '@/hooks/useModalState';
 import { useTheme } from "next-themes";
 
 import { CarreraProvider } from "./CarreraContext";
@@ -14,8 +14,13 @@ import PanelCursos from "@/components/cursos/PanelCursos";
 
 import { SuccessModal, ErrorModal, ModalAgregarCurso, ModalGestionExcels } from "@/components/modales";
 import ConfigDrawer from "@/components/configdrawer/ConfigDrawer";
-const ModalNota = lazy(() => import("@/components/modales/ModalNota"));
+import ModalNota from "@/components/modales/ModalNota";
+
 const ShareModal = lazy(() => import("@/components/modales/ShareModal"));
+
+const preloadModales = () => {
+    void import("@/components/modales/ShareModal");
+};
 
 import { useHorarios } from "@/hooks/useHorarios";
 import { useNotas } from "@/hooks/useNotas";
@@ -40,6 +45,11 @@ export default function HorarioApp({ carrera }: { carrera: Carrera }) {
 function HorarioAppInner() {
     const { resolvedTheme } = useTheme();
 
+    useEffect(() => {
+        const timer = window.setTimeout(preloadModales, 500);
+        return () => window.clearTimeout(timer);
+    }, []);
+
     const horarios = useHorarios();
     const notas = useNotas(horarios.horarioActivo);
     const paleta = usePaleta({
@@ -51,13 +61,13 @@ function HorarioAppInner() {
     const [mensajeModal, setMensajeModal] = useState('');
     const [celdaSeleccionada, setCeldaSeleccionada] = useState<string | null>(null);
 
-    const successModal = useOverlayState();
-    const errorModal = useOverlayState();
-    const addCourseModal = useOverlayState();
-    const shareModal = useOverlayState();
-    const noteModal = useOverlayState();
-    const configDrawer = useOverlayState();
-    const excelModal = useOverlayState();
+    const successModal = useModalState();
+    const errorModal = useModalState();
+    const addCourseModal = useModalState();
+    const shareModal = useModalState();
+    const noteModal = useModalState();
+    const configDrawer = useModalState();
+    const excelModal = useModalState();
 
     const limpiarHorario = () => {
         horarios.limpiarHorarioActual();

@@ -1,6 +1,6 @@
 import { DragEvent, MouseEvent } from 'react';
-import { Search } from 'lucide-react';
-import { Tooltip } from '@heroui/react';
+import Search from 'lucide-react/dist/esm/icons/search.mjs';
+import { Tooltip } from '@heroui/react/tooltip';
 
 export interface TarjetaSeccionProps {
     curso: string;

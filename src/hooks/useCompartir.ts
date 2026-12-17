@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { generarImagenHorario } from "@/lib/compartir";
 import { useCarrera } from "@/features/horario/CarreraContext";
 import { useConfigHorario } from "@/hooks/useConfigHorario";
@@ -102,13 +102,14 @@ export function useCompartir({
   const cacheRef = useRef<Map<string, CacheEntry>>(new Map());
   const inFlightRef = useRef<Map<string, Promise<Blob | null>>>(new Map());
   const mountedRef = useRef(true);
+  const idleCallbackRef = useRef<number | null>(null);
 
   const isMobile =
     typeof window !== "undefined" &&
     window.matchMedia("(max-width: 768px)").matches;
   const devicePixelRatio =
     typeof window === "undefined" ? 1 : window.devicePixelRatio;
-  const cacheKey = crearCacheKey({
+  const cacheKey = useMemo(() => crearCacheKey({
     slug,
     horarioActivo,
     resolvedTheme,
@@ -119,7 +120,18 @@ export function useCompartir({
     config,
     isMobile,
     devicePixelRatio,
-  });
+  }), [
+    slug,
+    horarioActivo,
+    resolvedTheme,
+    horarioPersonal,
+    coloresAsignados,
+    coloresActuales,
+    notasCelda,
+    config,
+    isMobile,
+    devicePixelRatio,
+  ]);
 
   const mostrarImagen = (entry: CacheEntry) => {
     if (!mountedRef.current) return;
@@ -156,6 +168,13 @@ export function useCompartir({
     void preloadHtml2Canvas();
     return () => {
       mountedRef.current = false;
+      if (idleCallbackRef.current !== null) {
+        if (typeof window.requestIdleCallback === 'function') {
+          window.cancelIdleCallback(idleCallbackRef.current);
+        } else {
+          clearTimeout(idleCallbackRef.current);
+        }
+      }
       for (const entry of cache.values()) {
         URL.revokeObjectURL(entry.url);
       }
@@ -165,7 +184,28 @@ export function useCompartir({
 
   useEffect(() => {
     if (cacheRef.current.has(cacheKey)) return;
-    void generarYGuardar(cacheKey);
+
+    const generar = () => {
+      idleCallbackRef.current = null;
+      void generarYGuardar(cacheKey);
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      idleCallbackRef.current = window.requestIdleCallback(generar, { timeout: 8000 });
+    } else {
+      idleCallbackRef.current = window.setTimeout(generar, 3000);
+    }
+
+    return () => {
+      if (idleCallbackRef.current !== null) {
+        if (typeof window.cancelIdleCallback === 'function') {
+          window.cancelIdleCallback(idleCallbackRef.current);
+        } else {
+          clearTimeout(idleCallbackRef.current);
+        }
+        idleCallbackRef.current = null;
+      }
+    };
   }, [cacheKey, generarYGuardar]);
 
   const abrirShareModal = async () => {

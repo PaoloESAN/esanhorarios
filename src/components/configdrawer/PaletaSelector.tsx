@@ -1,6 +1,7 @@
 "use client";
 
-import { Select, ListBox } from '@heroui/react';
+import { Select } from '@heroui/react/select';
+import { ListBox } from '@heroui/react/list-box';
 import { PALETAS_NOMBRES, PALETA_PREVIEW_COLORS } from '@/constants';
 import { ColorCelda } from '@/lib/colores';
 

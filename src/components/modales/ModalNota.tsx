@@ -1,7 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
-import { Modal, Button, Input, TextField, Label, ColorArea, ColorField, ColorSlider, parseColor } from "@heroui/react";
+import React, { lazy, Suspense, useState } from "react";
+import { Modal } from '@heroui/react/modal';
+import { Button } from '@heroui/react/button';
+import { Input } from '@heroui/react/input';
+import { TextField } from '@heroui/react/textfield';
+import { Label } from '@heroui/react/label';
+import { parseColor } from '@heroui/react/rac';
+import SelectorColorNota from "./SelectorColorNota";
 
 function safeParseColor(value: string | undefined, fallback = "#fde68a") {
     try {
@@ -27,86 +33,7 @@ function asHexColor(value: any, fallback = "#fde68a") {
     }
 }
 
-function asCssColor(value: any, fallback = "#fde68a") {
-    try {
-        return value.toString("css");
-    } catch {
-        return fallback;
-    }
-}
-
-interface NoteColorPickerProps {
-    color: any;
-    onChange: (color: any) => void;
-    textColorChoice: string;
-    onTextColorChange: (color: string) => void;
-    previewText: string;
-}
-
-function NoteColorPicker({ color, onChange, textColorChoice, onTextColorChange, previewText }: NoteColorPickerProps) {
-    return (
-        <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-start">
-            <div className="flex flex-col gap-3">
-                <ColorArea
-                    colorSpace="hsb"
-                    xChannel="saturation"
-                    yChannel="brightness"
-                    value={color}
-                    onChange={onChange}
-                    className="h-[200px] w-full max-w-[220px] rounded sm:w-[200px] sm:shrink-0"
-                >
-                    <ColorArea.Thumb />
-                </ColorArea>
-                <ColorSlider
-                    channel="hue"
-                    colorSpace="hsb"
-                    className="w-full max-w-[220px]"
-                    value={color}
-                    onChange={onChange}
-                >
-                    <ColorSlider.Track>
-                        <ColorSlider.Thumb />
-                    </ColorSlider.Track>
-                </ColorSlider>
-            </div>
-            <div className="flex min-w-0 w-full flex-col gap-2 sm:w-[180px] sm:shrink-0">
-                <ColorField
-                    name="color"
-                    value={color}
-                    onChange={onChange}
-                >
-                    <ColorField.Group className="w-full rounded border border-divider bg-surface-secondary px-2 py-1">
-                        <ColorField.Input className="w-full min-w-0 text-sm outline-none" />
-                    </ColorField.Group>
-                </ColorField>
-                <div
-                    className="h-12 rounded border border-divider flex items-center justify-center text-xs font-medium px-2 text-center w-full overflow-hidden break-words"
-                    style={{ backgroundColor: asCssColor(color), color: textColorChoice || "#111827" }}
-                    title={previewText || ""}
-                >
-                    {previewText}
-                </div>
-                <div className="mt-2 space-y-2">
-                    <label className="text-xs text-foreground-500">Texto:</label>
-                    <div className="flex items-center gap-2">
-                        <button
-                            type="button"
-                            className={`w-8 h-8 rounded border ${textColorChoice === "#000000" ? "ring-2 ring-accent" : "border-divider"} bg-black`}
-                            title="Texto negro"
-                            onClick={() => onTextColorChange?.("#000000")}
-                        />
-                        <button
-                            type="button"
-                            className={`w-8 h-8 rounded border ${textColorChoice === "#ffffff" ? "ring-2 ring-accent" : "border-divider"} bg-white`}
-                            title="Texto blanco"
-                            onClick={() => onTextColorChange?.("#ffffff")}
-                        />
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-}
+const SelectorColorNotaAvanzado = lazy(() => import("./SelectorColorNotaAvanzado"));
 
 export interface ModalNotaProps {
     isOpen: boolean;
@@ -130,6 +57,7 @@ function ModalNota({
     const [texto, setTexto] = useState(textoDefault || "");
     const [color, setColor] = useState(() => safeParseColor(colorDefault || "#fde68a"));
     const [textColor, setTextColor] = useState(textColorDefault || "#111827");
+    const [mostrarAvanzado, setMostrarAvanzado] = useState(false);
     const [prevKey, setPrevKey] = useState({ isOpen, instanceKey });
 
     if (prevKey.isOpen !== isOpen || prevKey.instanceKey !== instanceKey) {
@@ -175,13 +103,26 @@ function ModalNota({
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-xs text-foreground-500">Color de fondo</label>
-                                    <NoteColorPicker
+                                    <SelectorColorNota
                                         color={color}
                                         onChange={setColor}
                                         textColorChoice={textColor}
                                         onTextColorChange={setTextColor}
                                         previewText={texto}
+                                        mostrarAvanzado={mostrarAvanzado}
+                                        onMostrarAvanzado={() => setMostrarAvanzado(true)}
                                     />
+                                    {mostrarAvanzado && (
+                                        <Suspense fallback={<div className="h-[200px] animate-pulse rounded bg-surface-secondary" />}>
+                                            <SelectorColorNotaAvanzado
+                                                color={color}
+                                                onChange={setColor}
+                                                textColorChoice={textColor}
+                                                onTextColorChange={setTextColor}
+                                                previewText={texto}
+                                            />
+                                        </Suspense>
+                                    )}
                                 </div>
                             </div>
                         </Modal.Body>

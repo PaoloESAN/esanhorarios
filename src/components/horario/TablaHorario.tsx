@@ -1,4 +1,5 @@
 import { DragEvent } from 'react';
+import { Table } from '@heroui/react/table';
 import { diasSemana, generarHorarios } from '@/lib/horario';
 import { useConfigHorario } from '@/hooks/useConfigHorario';
 import CeldaAsignada from './CeldaAsignada';
@@ -13,20 +14,16 @@ export interface TablaHorarioProps {
     horarioPersonal: Record<string, CursoItem | CursoItem[]>;
     coloresAsignados: Map<string, ColorCelda>;
     coloresActuales: ColorCelda[];
-    notesCelda?: Record<string, NotaCelda>; // keep backwards compatibility if needed
+    notesCelda?: Record<string, NotaCelda>;
     notasCelda: Record<string, NotaCelda>;
     onRemover: (dia: string, horario: string, cursoId?: string) => void;
-    onDragOver: (e: DragEvent<HTMLElement>) => void;
-    onDrop: (e: DragEvent<HTMLElement>, dia: string, horario: string) => void;
+    onDragOver: (event: DragEvent<HTMLElement>) => void;
+    onDrop: (event: DragEvent<HTMLElement>, dia: string, horario: string) => void;
     onAbrirNota: (key: string) => void;
     onQuitarNota: (key: string) => void;
 }
 
-/**
- * Tabla de horarios semanal.
- * Muestra la grilla de días × franjas horarias y delega la
- * representación de cada celda a CeldaAsignada / CeldaVacia.
- */
+/** Grilla semanal interactiva construida con los componentes accesibles de HeroUI. */
 function TablaHorario({
     horarioPersonal,
     coloresAsignados,
@@ -43,12 +40,9 @@ function TablaHorario({
     const getClases = (key: string): CursoItem[] => {
         const val = horarioPersonal[key];
         if (!val) return [];
-        if (Array.isArray(val)) return val;
-        return [val];
+        return Array.isArray(val) ? val : [val];
     };
 
-    // Determinar qué filas mostrar: si ocultarFilasVacias está activo,
-    // recortamos las filas finales que estén completamente vacías.
     let filasVisibles = horariosDelDia;
     if (config.ocultarFilasVacias) {
         let ultimaFilaOcupada = -1;
@@ -63,25 +57,19 @@ function TablaHorario({
                 break;
             }
         }
-        // Mostrar al menos hasta la última fila ocupada, o mínimo 6 filas
         const corte = Math.max(ultimaFilaOcupada + 1, 6);
         filasVisibles = horariosDelDia.slice(0, Math.min(corte, horariosDelDia.length));
     }
 
-    // Determinar imagen de fondo de la tabla
     const fondoImagen = config.imagenFondo;
     const opacidad = (config.opacidadFondo ?? 35) / 100;
-
     const tieneFondo = !!fondoImagen;
-    // Clases condicionales: transparente cuando hay imagen de fondo, normal si no
-    const bgHeader = tieneFondo ? 'bg-transparent' : 'bg-surface-secondary';
-    const bgBody = tieneFondo ? 'bg-transparent' : '';
 
     return (
-        <div id="tabla-horario" className="overflow-x-auto overflow-hidden relative">
+        <div id="tabla-horario" className="relative min-w-0">
             {fondoImagen && (
                 <div
-                    className="absolute inset-0 min-w-[640px] md:min-w-[900px] z-0 pointer-events-none"
+                    className="pointer-events-none absolute inset-0 z-0 rounded-2xl"
                     style={{
                         backgroundImage: `url(${fondoImagen})`,
                         backgroundSize: 'cover',
@@ -91,71 +79,81 @@ function TablaHorario({
                     }}
                 />
             )}
-            <table
-                className={`w-full min-w-[640px] md:min-w-[900px] table-fixed border-collapse text-xs md:text-sm relative z-[1] ${tieneFondo ? 'bg-transparent' : ''}`}
+            <Table
+                variant="primary"
+                className="horario-table relative z-[1] rounded-2xl border border-divider/70 bg-surface-secondary/70 p-1 shadow-sm"
             >
-                <thead>
-                    <tr>
-                        <th className={`border border-divider p-1 md:p-2 ${bgHeader} w-14 md:w-20 text-xs text-foreground`}>
-                            Hora
-                        </th>
-                        {diasSemana.map((dia) => (
-                            <th
-                                key={dia}
-                                className={`border border-divider p-1 md:p-2 ${bgHeader} min-w-16 md:min-w-32 text-xs text-foreground`}
+                <Table.ScrollContainer className="rounded-xl">
+                    <Table.Content
+                        aria-label="Horario semanal"
+                        className={`horario-table-content w-full min-w-[720px] table-fixed md:min-w-[900px] ${tieneFondo ? 'bg-transparent' : ''}`}
+                    >
+                        <Table.Header className="horario-table-header">
+                            <Table.Column
+                                isRowHeader
+                                id="hora"
+                                className="horario-hour-column w-24 text-center md:w-28"
                             >
-                                <span className="block md:hidden">{dia.substring(0, 3)}</span>
-                                <span className="hidden md:block">{dia}</span>
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody>
-                    {filasVisibles.map((horario) => (
-                        <tr key={horario}>
-                            <td className={`border border-divider p-1 ${bgHeader} text-xs font-medium text-center text-foreground`}>
-                                <span className="block md:hidden text-xs">{horario.split('-')[0]}</span>
-                                <span className="hidden md:block">{horario}</span>
-                            </td>
-                            {diasSemana.map((dia) => {
-                                const key = `${dia}-${horario}`;
-                                const clases = getClases(key);
-                                const nota = notasCelda[key];
+                                <span className="inline-flex items-center justify-center gap-1.5">Hora</span>
+                            </Table.Column>
+                            {diasSemana.map((dia) => (
+                                <Table.Column key={dia} id={dia} className="text-center">
+                                    <span className="block md:hidden">{dia.substring(0, 3)}</span>
+                                    <span className="hidden md:block">{dia}</span>
+                                </Table.Column>
+                            ))}
+                        </Table.Header>
+                        <Table.Body>
+                            {filasVisibles.map((horario) => (
+                                <Table.Row key={horario} id={horario} className="horario-table-row">
+                                    <Table.Cell className="horario-hour-cell w-24 p-1 text-center md:w-28 md:p-2">
+                                        <span className="block text-[11px] font-semibold tracking-tight text-foreground md:hidden">
+                                            {horario.split('-')[0]}
+                                        </span>
+                                        <span className="hidden text-xs font-semibold tracking-tight text-foreground md:block">
+                                            {horario}
+                                        </span>
+                                    </Table.Cell>
+                                    {diasSemana.map((dia) => {
+                                        const key = `${dia}-${horario}`;
+                                        const clases = getClases(key);
+                                        const nota = notasCelda[key];
 
-                                return (
-                                    <td
-                                        key={key}
-                                        className={`border border-divider p-0.5 md:p-1 h-7 md:h-12 relative ${bgBody}`}
-                                        onDragOver={onDragOver}
-                                        onDrop={(e) => onDrop(e, dia, horario)}
-                                    >
-                                        {clases.length > 0 ? (
-                                            <div className={`flex flex-col gap-0.5 h-full w-full justify-stretch ${clases.length > 1 ? 'overflow-y-auto max-h-24 md:max-h-32' : ''}`}>
-                                                {clases.map((clase) => (
-                                                    <CeldaAsignada
-                                                        key={clase.id}
-                                                        clase={clase}
-                                                        color={coloresAsignados.get(clase.id) ?? coloresActuales[0]}
-                                                        onRemover={() => onRemover(dia, horario, clase.id)}
-                                                        esConflicto={clases.length > 1}
+                                        return (
+                                            <Table.Cell
+                                                key={key}
+                                                className="horario-cell h-11 p-0.5 align-middle md:h-14 md:p-1"
+                                                {...{ onDragOver, onDrop: (event: DragEvent<HTMLElement>) => onDrop(event, dia, horario) } as any}
+                                            >
+                                                {clases.length > 0 ? (
+                                                    <div className={`flex h-full w-full flex-col justify-stretch gap-0.5 ${clases.length > 1 ? 'max-h-24 overflow-y-auto md:max-h-32' : ''}`}>
+                                                        {clases.map((clase) => (
+                                                            <CeldaAsignada
+                                                                key={clase.id}
+                                                                clase={clase}
+                                                                color={coloresAsignados.get(clase.id) ?? coloresActuales[0]}
+                                                                onRemover={() => onRemover(dia, horario, clase.id)}
+                                                                esConflicto={clases.length > 1}
+                                                            />
+                                                        ))}
+                                                    </div>
+                                                ) : (
+                                                    <CeldaVacia
+                                                        nota={nota}
+                                                        onAbrirNota={() => onAbrirNota(key)}
+                                                        onEditarNota={() => onAbrirNota(key)}
+                                                        onQuitarNota={() => onQuitarNota(key)}
                                                     />
-                                                ))}
-                                            </div>
-                                        ) : (
-                                            <CeldaVacia
-                                                nota={nota}
-                                                onAbrirNota={() => onAbrirNota(key)}
-                                                onEditarNota={() => onAbrirNota(key)}
-                                                onQuitarNota={() => onQuitarNota(key)}
-                                            />
-                                        )}
-                                    </td>
-                                );
-                            })}
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+                                                )}
+                                            </Table.Cell>
+                                        );
+                                    })}
+                                </Table.Row>
+                            ))}
+                        </Table.Body>
+                    </Table.Content>
+                </Table.ScrollContainer>
+            </Table>
         </div>
     );
 }

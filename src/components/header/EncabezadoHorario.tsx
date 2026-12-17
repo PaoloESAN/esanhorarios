@@ -1,8 +1,11 @@
-import { Button, Tabs, Popover } from '@heroui/react';
+import { Button } from '@heroui/react/button';
+import { Tabs } from '@heroui/react/tabs';
+import { Popover } from '@heroui/react/popover';
 import { useHydrated } from '@tanstack/react-router';
-import {
-    Trash2, Share2, BadgeCheck, Brush,
-} from 'lucide-react';
+import Trash2 from 'lucide-react/dist/esm/icons/trash-2.mjs';
+import Share2 from 'lucide-react/dist/esm/icons/share-2.mjs';
+import BadgeCheck from 'lucide-react/dist/esm/icons/badge-check.mjs';
+import Brush from 'lucide-react/dist/esm/icons/brush.mjs';
 
 export interface ContadorCreditosProps {
     total: number;

@@ -1,4 +1,7 @@
-import { Dropdown, Label } from '@heroui/react';
+import { memo } from 'react';
+import { Dropdown } from '@heroui/react/dropdown';
+import { Label } from '@heroui/react/label';
+import { useHydrated } from '@tanstack/react-router';
 import { useConfigHorario } from '@/hooks/useConfigHorario';
 import { NotaCelda } from '@/hooks/useNotas';
 
@@ -9,35 +12,32 @@ export interface CeldaVaciaProps {
     onQuitarNota: () => void;
 }
 
-/**
- * Celda vacía del horario. Puede contener una nota de texto opcional.
- * Al hacer click en celda vacía abre el modal de nota.
- */
+/** Celda vacía o nota de texto. Las celdas vacías abren el editor directamente. */
 function CeldaVacia({ nota, onAbrirNota, onEditarNota, onQuitarNota }: CeldaVaciaProps) {
     const { config } = useConfigHorario();
-    const tieneFondo = !!config.imagenFondo;
-    const bgClass = tieneFondo
+    const hydrated = useHydrated();
+    const bgClass = config.imagenFondo
         ? 'bg-transparent hover:bg-white/10'
         : 'bg-surface hover:bg-surface-secondary';
 
     return (
-        <div className={`h-full ${bgClass} transition-colors rounded border-2 border-dashed border-transparent hover:border-accent relative`}>
+        <div className={`relative h-full rounded border-2 border-dashed border-transparent transition-colors hover:border-accent ${bgClass}`}>
             {nota ? (
-                <Dropdown key="celda-con-nota">
+                <Dropdown>
                     <Dropdown.Trigger
                         {...{
-                            variant: "light",
-                            className: "w-full max-w-full h-full rounded p-1 border border-divider overflow-hidden relative flex items-center justify-center text-center cursor-pointer min-w-0",
+                            variant: 'light',
+                            className: 'relative flex h-full w-full min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded border border-divider p-1 text-center',
                             style: { backgroundColor: nota.color, color: nota.textColor ?? '#111827' },
-                            title: nota.texto
+                            title: nota.texto,
                         } as any}
                     >
-                        <div className="text-xs md:text-sm leading-tight px-2 w-full max-w-full whitespace-normal break-words text-center">
+                        <span className="w-full max-w-full whitespace-normal break-words px-2 text-center text-xs leading-tight md:text-sm">
                             {nota.texto}
-                        </div>
+                        </span>
                     </Dropdown.Trigger>
                     <Dropdown.Popover className="max-w-sm">
-                        <Dropdown.Menu key="menu-con-nota" aria-label="Opciones de nota">
+                        <Dropdown.Menu aria-label="Opciones de nota">
                             <Dropdown.Item key="editar" id="editar" textValue="Editar texto" onPress={onEditarNota}>
                                 <Label>Editar texto</Label>
                             </Dropdown.Item>
@@ -48,26 +48,18 @@ function CeldaVacia({ nota, onAbrirNota, onEditarNota, onQuitarNota }: CeldaVaci
                     </Dropdown.Popover>
                 </Dropdown>
             ) : (
-                <Dropdown key="celda-sin-nota">
-                    <Dropdown.Trigger
-                        {...{
-                            variant: "light",
-                            className: "absolute inset-0 min-w-0 h-full p-0 cursor-pointer",
-                            title: "Click para agregar texto",
-                            "aria-label": "Agregar nota"
-                        } as any}
-                    />
-                    <Dropdown.Popover className="max-w-sm">
-                        <Dropdown.Menu key="menu-sin-nota" aria-label="Opciones de celda vacía">
-                            <Dropdown.Item key="agregar" id="agregar" textValue="Agregar nota" onPress={onAbrirNota}>
-                                <Label>Agregar nota</Label>
-                            </Dropdown.Item>
-                        </Dropdown.Menu>
-                    </Dropdown.Popover>
-                </Dropdown>
+                <button
+                    type="button"
+                    aria-label="Agregar nota"
+                    title="Agregar texto"
+                    disabled={!hydrated}
+                    aria-busy={!hydrated}
+                    onClick={onAbrirNota}
+                    className="absolute inset-0 h-full min-w-0 cursor-pointer rounded p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus"
+                />
             )}
         </div>
     );
 }
 
-export default CeldaVacia;
+export default memo(CeldaVacia);

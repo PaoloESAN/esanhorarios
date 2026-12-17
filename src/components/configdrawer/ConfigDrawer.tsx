@@ -2,12 +2,29 @@
 
 import { useEffect, useSyncExternalStore } from 'react';
 import { useHydrated } from '@tanstack/react-router';
-import { Switch, Checkbox, CheckboxGroup, Slider, Button, ButtonGroup, Label, Accordion, NumberField, FieldError } from "@heroui/react";
+import { Switch } from '@heroui/react/switch';
+import { Checkbox } from '@heroui/react/checkbox';
+import { CheckboxGroup } from '@heroui/react/checkbox-group';
+import { Slider } from '@heroui/react/slider';
+import { Button } from '@heroui/react/button';
+import { ButtonGroup } from '@heroui/react/button-group';
+import { Label } from '@heroui/react/label';
+import { Accordion } from '@heroui/react/accordion';
+import { NumberField } from '@heroui/react/number-field';
+import { FieldError } from '@heroui/react/field-error';
 import { useTheme } from 'next-themes';
 
 import PaletaSelector from "@/components/configdrawer/PaletaSelector";
 import { useConfigHorario } from "@/hooks/useConfigHorario";
-import { Brush, Sun, Moon, Palette, UserRound, LayoutList, X, ChevronDown, Upload } from 'lucide-react';
+import Brush from 'lucide-react/dist/esm/icons/brush.mjs';
+import Sun from 'lucide-react/dist/esm/icons/sun.mjs';
+import Moon from 'lucide-react/dist/esm/icons/moon.mjs';
+import Palette from 'lucide-react/dist/esm/icons/palette.mjs';
+import UserRound from 'lucide-react/dist/esm/icons/user-round.mjs';
+import LayoutList from 'lucide-react/dist/esm/icons/layout-list.mjs';
+import X from 'lucide-react/dist/esm/icons/x.mjs';
+import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down.mjs';
+import Upload from 'lucide-react/dist/esm/icons/upload.mjs';
 
 const emptySubscribe = () => () => { };
 

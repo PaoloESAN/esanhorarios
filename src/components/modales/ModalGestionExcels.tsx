@@ -1,6 +1,10 @@
 import { useRef, ChangeEvent } from 'react';
-import { Modal, Button } from '@heroui/react';
-import { FileText, CloudUpload, Trash2, FolderKanban } from 'lucide-react';
+import { Modal } from '@heroui/react/modal';
+import { Button } from '@heroui/react/button';
+import FileText from 'lucide-react/dist/esm/icons/file-text.mjs';
+import CloudUpload from 'lucide-react/dist/esm/icons/cloud-upload.mjs';
+import Trash2 from 'lucide-react/dist/esm/icons/trash-2.mjs';
+import FolderKanban from 'lucide-react/dist/esm/icons/folder-kanban.mjs';
 
 export interface ModalGestionExcelsProps {
     isOpen: boolean;
