@@ -9,7 +9,7 @@ export default defineConfig({
   server: {
     port: 3000,
     watch: {
-      ignored: ['**/.output/**', '**/test-results/**', '**/playwright-report/**'],
+      ignored: ['**/.output/**', '**/.amplify-hosting/**', '**/test-results/**', '**/playwright-report/**'],
     },
   },
   envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
@@ -33,6 +33,10 @@ export default defineConfig({
       ]),
     }),
     viteReact({ compiler: true }),
-    nitro(),
+    nitro({
+      awsAmplify: {
+        runtime: 'nodejs24.x',
+      },
+    }),
   ],
 })

@@ -9,6 +9,7 @@ export default defineConfig([
     'node_modules/**',
     'dist/**',
     '.output/**',
+    '.amplify-hosting/**',
     '.vercel/**',
     '.next/**',
     '.tanstack/**',

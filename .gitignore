@@ -21,6 +21,7 @@
 /.nitro/
 /dist/
 /.vite/
+/.amplify-hosting/
 
 # production
 /build

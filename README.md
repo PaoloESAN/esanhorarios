@@ -74,6 +74,18 @@ bun dev
 
 La aplicación conserva las 38 URLs existentes y añade `/internacional/malla` para que el enlace de malla internacional no termine en un 404. En total hay 39 URLs: `/`, `/internacional`, `/internacional/malla` y las páginas `/{carrera}` y `/{carrera}/malla` de las 18 carreras. `vite.config.ts` genera el prerenderizado de todas ellas a partir del registro de `src/data/index.ts`. Las carreras desconocidas devuelven un 404 real.
 
+## Despliegue en AWS Amplify
+
+El archivo `amplify.yml` configura Node 24, la instalación con pnpm y el directorio de artefactos `.amplify-hosting`. En Amplify, Nitro detecta automáticamente el preset `aws_amplify`; no debe publicarse `.output` ni `.vercel/output`.
+
+Para generar el mismo artefacto localmente:
+
+```bash
+NITRO_PRESET=aws_amplify pnpm exec vite build
+```
+
+El resultado contiene los estáticos prerenderizados en `.amplify-hosting/static` y el servidor SSR en `.amplify-hosting/compute/default`.
+
 ## Tecnologías Utilizadas
 
 - **[TanStack Start](https://tanstack.com/start/)** - Framework full-stack de React con TanStack Router, Vite y Nitro
@@ -114,7 +126,7 @@ yarn test:horario run
 
 ## Sistema de Notificaciones (Web Push)
 
-El proyecto tiene dos partes para las notificaciones: el **frontend** (TanStack Start, desplegado en Vercel mediante Nitro) y un **servidor independiente** (Bun + Elysia, desplegado en Railway) ubicado en `notificaciones/`.
+El proyecto tiene dos partes para las notificaciones: el **frontend** (TanStack Start, desplegado en AWS Amplify mediante Nitro) y un **servidor independiente** (Bun + Elysia, desplegado en Railway) ubicado en `notificaciones/`.
 
 ### Flujo
 1. El usuario pulsa "Notifícame" en la landing.
