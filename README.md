@@ -76,12 +76,13 @@ La aplicación conserva las 38 URLs existentes y añade `/internacional/malla` p
 
 ## Despliegue en AWS Amplify
 
-El archivo `amplify.yml` configura Node 24, la instalación con pnpm y el directorio de artefactos `.amplify-hosting`. En Amplify, Nitro detecta automáticamente el preset `aws_amplify`; no debe publicarse `.output` ni `.vercel/output`.
+El archivo `amplify.yml` configura Node 24, la instalación con pnpm y el directorio de artefactos `.amplify-hosting`. En `vite.config.ts`, Nitro usa explícitamente el preset `aws_amplify`; no debe publicarse `.output` ni `.vercel/output` en Amplify.
 
-Para generar el mismo artefacto localmente:
+Para generar y ejecutar el mismo artefacto localmente:
 
 ```bash
-NITRO_PRESET=aws_amplify pnpm exec vite build
+pnpm build
+pnpm start
 ```
 
 El resultado contiene los estáticos prerenderizados en `.amplify-hosting/static` y el servidor SSR en `.amplify-hosting/compute/default`.
@@ -175,7 +176,7 @@ favicon, icono y badge: <a href="https://www.flaticon.es/iconos-gratis/calendari
 ```bash
 pnpm dev            # Servidor de desarrollo en http://localhost:3000
 pnpm build          # Build de producción, prerender de 39 páginas y typecheck
-pnpm start          # Servidor Nitro de producción (.output/server/index.mjs)
+pnpm start          # Servidor de producción (.amplify-hosting/compute/default)
 pnpm lint           # ESLint sin errores ni advertencias
 pnpm typecheck      # Verificación de TypeScript
 pnpm test --run     # Tests unitarios con Vitest

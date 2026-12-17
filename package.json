@@ -10,8 +10,8 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build && tsc --noEmit",
-    "start": "node .output/server/index.mjs",
-    "preview": "node .output/server/index.mjs",
+    "start": "node .amplify-hosting/compute/default/server.js",
+    "preview": "node .amplify-hosting/compute/default/server.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
     "test": "vitest",
