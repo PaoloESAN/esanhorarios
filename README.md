@@ -76,16 +76,21 @@ La aplicación conserva las 38 URLs existentes y añade `/internacional/malla` p
 
 ## Despliegue en AWS Amplify
 
-El archivo `amplify.yml` configura Node 24, la instalación con pnpm y el directorio de artefactos `.amplify-hosting`. En `vite.config.ts`, Nitro usa explícitamente el preset `aws_amplify`; no debe publicarse `.output` ni `.vercel/output` en Amplify.
+Esta aplicación usa el servicio **AWS Amplify (`amplifygen3`)**, cuyo archivo de configuración es `amplify.jsonc`. Nitro genera el servidor Node y los estáticos en `.output`; después, `@aws-amplifygen3/adapter-nodejs` empaqueta el artefacto en `.output/.amplify`. El preset `aws_amplify` de Nitro y el directorio `.amplify-hosting` pertenecen al formato de Amplify Hosting y no se usan aquí.
 
-Para generar y ejecutar el mismo artefacto localmente:
+Para generar y ejecutar la aplicación localmente:
 
 ```bash
 pnpm build
 pnpm start
 ```
 
-El resultado contiene los estáticos prerenderizados en `.amplify-hosting/static` y el servidor SSR en `.amplify-hosting/compute/default`.
+Para consultar el estado del servicio y los logs del despliegue activo:
+
+```bash
+aws amplifygen3 env get --app esanhorarios --env production --region us-east-2
+aws amplifygen3 logs get --app esanhorarios --env production --log-type deployment --active
+```
 
 ## Tecnologías Utilizadas
 
@@ -176,7 +181,7 @@ favicon, icono y badge: <a href="https://www.flaticon.es/iconos-gratis/calendari
 ```bash
 pnpm dev            # Servidor de desarrollo en http://localhost:3000
 pnpm build          # Build de producción, prerender de 39 páginas y typecheck
-pnpm start          # Servidor de producción (.amplify-hosting/compute/default)
+pnpm start          # Servidor Nitro de producción (.output/server/index.mjs)
 pnpm lint           # ESLint sin errores ni advertencias
 pnpm typecheck      # Verificación de TypeScript
 pnpm test --run     # Tests unitarios con Vitest

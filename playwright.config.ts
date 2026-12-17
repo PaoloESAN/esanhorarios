@@ -49,7 +49,7 @@ export default defineConfig({
   /* Run your local dev server before starting the tests */
   webServer: {
     command: process.env.PLAYWRIGHT_BASE_URL
-      ? 'node .amplify-hosting/compute/default/server.js'
+      ? 'node .output/server/index.mjs'
       : 'pnpm dev',
     url: process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,

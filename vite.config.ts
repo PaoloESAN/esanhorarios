@@ -33,9 +33,6 @@ export default defineConfig({
       ]),
     }),
     viteReact({ compiler: true }),
-    nitro({
-      preset: 'aws_amplify',
-      awsAmplify: { runtime: 'nodejs24.x' },
-    }),
+    nitro({ preset: 'node-server' }),
   ],
 })

@@ -1,0 +1,21 @@
+{
+  "name": "esanhorarios",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "pnpm install --frozen-lockfile",
+    "build": "pnpm build",
+    "output_directory": ".output/.amplify"
+  }
+  // Backend config (disabled for this --type; enable with `aws amplifygen3 local init --type fullstack`):
+  // "backend": {
+  //   "auth": {
+  //     "appName": "esanhorarios",
+  //     "emailAndPassword": {
+  //       "enabled": true
+  //     }
+  //   }
+  // }
+}
